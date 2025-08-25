@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateStudentDto } from './dto/create-student.dto';
 import { UpdateStudentDto } from './dto/update-student.dto';
 import { IStudent } from './entities/student.entity';
@@ -19,18 +19,49 @@ export class StudentService {
   }
 
   findAll() {
-    return `This action returns all student`;
+    return {
+      statusCode: 200,
+      message: 'success',
+      data: this.students
+    };
   }
 
   findOne(id: string) {
-    return `This action returns a #${id} student`;
+    const student = this.students.find((student: IStudent) => student.id === id);
+    if (!student) {
+      throw new NotFoundException();
+    }
+
+    return {
+      statusCode: 200,
+      message: 'success',
+      data: student
+    }
   }
 
   update(id: string, updateStudentDto: UpdateStudentDto) {
-    return `This action updates a #${id} student`;
+    const index = this.students.findIndex((student: IStudent) => student.id === id);
+    if (index === -1) {
+      throw new NotFoundException('Student not found');
+    }
+    this.students[index] = { id, ...updateStudentDto };
+    return {
+      statusCode: 200,
+      message: 'success',
+      data: this.students[index]
+    }
   }
 
   remove(id: string) {
-    return `This action removes a #${id} student`;
+    const index = this.students.findIndex((student: IStudent) => student.id === id);
+    if (index === -1) {
+      throw new NotFoundException('Student not found');
+    }
+    this.students.splice(index, 1);
+    return {
+      statusCode: 200,
+      message: 'success',
+      data: {}
+    }
   }
 }

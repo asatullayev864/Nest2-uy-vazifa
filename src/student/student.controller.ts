@@ -23,7 +23,10 @@ export class StudentController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateStudentDto: UpdateStudentDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateStudentDto: UpdateStudentDto
+  ) {
     return this.studentService.update(id, updateStudentDto);
   }
 
